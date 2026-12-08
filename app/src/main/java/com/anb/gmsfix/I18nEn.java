@@ -95,6 +95,7 @@ final class I18nEn {
         MAP.put("GcmService không chạy", "GcmService not running");
         MAP.put("Không đọc được trạng thái — bấm để xem chi tiết", "Can't read status — tap for details");
         MAP.put(" app bị mất tin (stopped)", " app(s) losing messages (stopped)");
+        MAP.put(" app bị dừng, mất tin", " app(s) stopped");
         MAP.put("Đang đọc…", "Reading…");
         MAP.put("đang bị dừng (mất tin FCM)", "is stopped (loses FCM messages)");
         MAP.put("tắt Tự khởi chạy", "Autostart off");
