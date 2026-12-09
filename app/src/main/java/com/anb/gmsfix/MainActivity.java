@@ -138,6 +138,7 @@ public class MainActivity extends AppCompatActivity {
         View fcm24Row = addStatusRow(statusRows, I18n.t("FCM 24 giờ qua"), null);
         pillFcm24 = fcm24Row.findViewById(R.id.pill);
         subFcm24 = fcm24Row.findViewById(R.id.sub);
+        subFcm24.setMaxLines(3); // thống kê GMS + dòng Greezer
         View healthRow = addStatusRow(statusRows, I18n.t("Kiểm tra cài đặt"), v -> showHealth());
         com.google.android.material.divider.MaterialDivider div = new com.google.android.material.divider.MaterialDivider(this);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -421,13 +422,16 @@ public class MainActivity extends AppCompatActivity {
         new Thread(() -> {
             FcmStatus s = FcmStatus.query(Shell.available(false), hasDump());
             AlertCenter.checkFcm(this, s.raw);
+            GreezerWatch.Stats gz = GreezerWatch.check(this);
             Set<String> stopped = stillStopped(s.stoppedApps);
             main.post(() -> {
                 fcmDetail = s.detail;
                 String st24 = s.stats24();
+                String gzLine = gz.line();
                 if (st24 == null) {
                     setPill(pillFcm24, I18n.t("Không có dữ liệu"), Tone.NEUTRAL);
-                    subFcm24.setVisibility(View.GONE);
+                    subFcm24.setText(gzLine);
+                    subFcm24.setVisibility(gzLine == null ? View.GONE : View.VISIBLE);
                 } else {
                     // nhãn theo phần đáng chú ý: rớt > 1 phút, tin trễ vượt ngưỡng cảnh báo
                     int bad = Math.max(0, s.longDrops) + Math.max(0, s.seriousDelays);
@@ -435,7 +439,7 @@ public class MainActivity extends AppCompatActivity {
                     setPill(pillFcm24, known ? (bad == 0 ? I18n.t("Ổn định") : bad + I18n.t(" sự cố")) : s.drops24 + I18n.t(" lần rớt"),
                             known ? (bad == 0 ? Tone.OK : bad > 5 ? Tone.ERR : Tone.WARN)
                                     : s.drops24 == 0 ? Tone.OK : Tone.WARN);
-                    subFcm24.setText(st24);
+                    subFcm24.setText(gzLine == null ? st24 : st24 + "\n" + gzLine);
                     subFcm24.setVisibility(View.VISIBLE);
                 }
                 fcmStopped = stopped;

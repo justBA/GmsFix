@@ -49,13 +49,15 @@ public class KeepAlive extends BroadcastReceiver {
         BroadcastCtrl.ensure(ctx); // nhẹ: 1 lần đọc setting; ghi lại nếu bị cloud/HyperOS đổi
         NoRestrictGuard.ensure(ctx); // PowerKeeper dựng lại danh sách sau khi khởi động → thêm lại
         if (!ACTION.equals(intent.getAction())) return; // boot / update: chỉ cần lên lịch
-        if (isCharging(ctx)) return; // đang sạc → Greezer không freeze GMS (systemblack + plugged)
         android.os.PowerManager pm = ctx.getSystemService(android.os.PowerManager.class);
-        if (pm != null && pm.isInteractive()) return; // màn hình bật → GMS đang được thaw, khỏi tốn pin
+        // đang sạc → Greezer không freeze GMS (systemblack + plugged); màn hình bật → GMS đang được thaw
+        boolean needPoke = !isCharging(ctx) && !(pm != null && pm.isInteractive());
 
         PendingResult pr = goAsync();
         new Thread(() -> {
             try {
+                GreezerWatch.check(ctx); // 1 lần dumpsys greezer: ghi lại đợt GMS bị đóng băng
+                if (!needPoke) return;
                 String err = null;
                 for (int i = 0; i < POKES_MS.length; i++) {
                     if (i > 0) SystemClock.sleep(POKES_MS[i] - POKES_MS[i - 1]);

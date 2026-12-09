@@ -32,6 +32,7 @@ import java.util.regex.Pattern;
  *  - DELAYED: tin FCM đến trễ (GcmService "[MSG_DELAYED]")
  *  - SETTINGS: cài đặt bị HyperOS đổi (No Restrictions, Tự khởi chạy, chạy nền, Doze, dữ liệu nền, stopped)
  *  - NOTIF_OFF: app đã chọn đang bị tắt thông báo
+ *  - GMS_FROZEN: Greezer đóng băng GMS liên tục (xem GreezerWatch)
  * Chỉ xét các app trong danh sách đang bật. Không báo lặp cùng một tin / cùng một trạng thái.
  */
 final class AlertCenter {
@@ -40,7 +41,8 @@ final class AlertCenter {
         LOST(I18n.t("Mất thông báo"), I18n.t("App bị dừng nên GMS bỏ tin"), 11),
         DELAYED(I18n.t("Thông báo bị trễ"), I18n.t("Tin ưu tiên cao trễ hơn 2 phút"), 12),
         SETTINGS(I18n.t("Cài đặt bị đổi"), I18n.t("HyperOS đổi lại quyền chạy nền"), 13),
-        NOTIF_OFF(I18n.t("App tắt thông báo"), I18n.t("App trong danh sách bị tắt thông báo"), 14);
+        NOTIF_OFF(I18n.t("App tắt thông báo"), I18n.t("App trong danh sách bị tắt thông báo"), 14),
+        GMS_FROZEN(I18n.t("GMS bị đóng băng"), I18n.t("HyperOS đóng băng GMS, cắt kết nối FCM"), 15);
 
         final String title, desc;
         final int notifId;
@@ -190,6 +192,15 @@ final class AlertCenter {
 
     private static void raise(Context ctx, Type t, String title, String text) {
         addHistory(ctx, t, appsOf(text) + " — " + text.replace("\n", " ⏐ "));
+        notify(ctx, t, title, text);
+    }
+
+    /** GreezerWatch tự ghi lịch sử theo đợt → chỉ hiện thông báo. */
+    static void raiseGreezer(Context ctx, String title, String text) {
+        notify(ctx, Type.GMS_FROZEN, title, text);
+    }
+
+    private static void notify(Context ctx, Type t, String title, String text) {
         if (!enabled(ctx, t)) return;
         if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) return;
@@ -224,7 +235,7 @@ final class AlertCenter {
         return names.isEmpty() ? "?" : String.join(", ", new LinkedHashSet<>(names));
     }
 
-    private static void addHistory(Context ctx, Type t, String title) {
+    static void addHistory(Context ctx, Type t, String title) {
         SharedPreferences p = prefs(ctx);
         List<String> h = new ArrayList<>(Arrays.asList(p.getString("alertHist", "").split("\n")));
         h.removeIf(String::isEmpty);

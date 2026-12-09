@@ -16,6 +16,7 @@ final class I18nEn {
         p1();
         p2();
         p3();
+        pGreezer();
     }
     private static void p0() {
         MAP.put("Mất thông báo", "Lost notifications");
@@ -459,5 +460,24 @@ final class I18nEn {
         MAP.put("chưa kết nối — không bật được Wireless debugging để khởi động Shizuku", "not connected — Wireless debugging (to start Shizuku) can't be enabled");
         MAP.put("đang bật", "on");
         MAP.put("đang tắt — app tự bật khi cần", "off — the app turns it on when needed");
+    }
+    private static void pGreezer() {
+        MAP.put("GMS bị đóng băng", "GMS frozen");
+        MAP.put("HyperOS đóng băng GMS, cắt kết nối FCM", "HyperOS freezes GMS, cutting the FCM connection");
+        MAP.put("Greezer: không đóng băng GMS trong 24h", "Greezer: GMS not frozen in 24h");
+        MAP.put("Greezer: GMS bị đóng băng ", "Greezer: GMS frozen ");
+        MAP.put(" lần/24h", " times/24h");
+        MAP.put("% thời gian", "% of the time");
+        MAP.put(", gần nhất ", ", last ");
+        MAP.put("đang sạc", "charging");
+        MAP.put("dùng pin", "on battery");
+        MAP.put(", lý do chính: ", ", main reason: ");
+        MAP.put("HyperOS đóng băng GMS ", "HyperOS froze GMS ");
+        MAP.put(" lần trong 1 giờ qua, mỗi lần cắt kết nối FCM (", " times in the last hour, each time cutting the FCM connection (");
+        MAP.put("Bắt đầu đợt GMS bị đóng băng ⏐ ", "GMS freeze episode started ⏐ ");
+        MAP.put("GMS bị HyperOS đóng băng", "GMS is being frozen by HyperOS");
+        MAP.put("\nThông báo có thể trễ. KeepAlive sẽ đánh thức GMS định kỳ; mở GMS Fix để xem chi tiết.", "\nNotifications may be late. KeepAlive wakes GMS periodically; open GMS Fix for details.");
+        MAP.put("Hết đợt GMS bị đóng băng ⏐ Từ ", "GMS freeze episode ended ⏐ From ");
+        MAP.put(" đến ", " to ");
     }
 }
